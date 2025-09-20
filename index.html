@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تقرير محاكاة هجوم Brute Force</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, #0c0c0c 0%, #1a1a2e 50%, #16213e 100%);
+            color: #e0e6ed;
+            line-height: 1.6;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* خلفية شبكية سيبرانية */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image:
+                radial-gradient(circle at 25% 25%, #00d4ff20 2px, transparent 2px),
+                radial-gradient(circle at 75% 75%, #00ff8820 2px, transparent 2px),
+                radial-gradient(circle at 50% 50%, #ff006620 1px, transparent 1px);
+            background-size: 50px 50px, 80px 80px, 30px 30px;
+            opacity: 0.3;
+            z-index: -1;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* صفحة الغلاف */
+        .cover-page {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            border-bottom: 3px solid #00d4ff;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .cover-title {
+            font-size: 3.5rem;
+            font-weight: 700;
+            color: #00d4ff;
+            text-shadow: 0 0 20px #00d4ff50;
+            margin-bottom: 30px;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from {
+                text-shadow: 0 0 20px #00d4ff50;
+            }
+
+            to {
+                text-shadow: 0 0 30px #00d4ff80, 0 0 40px #00d4ff60;
+            }
+        }
+
+        .cover-subtitle {
+            font-size: 1.5rem;
+            color: #a0a0a0;
+            margin-bottom: 40px;
+            border: 2px solid #00ff88;
+            padding: 15px 30px;
+            border-radius: 25px;
+            background: rgba(0, 255, 136, 0.1);
+        }
+
+        .cover-info {
+            font-size: 1.2rem;
+            color: #b0b0b0;
+            line-height: 2;
+        }
+
+        .cover-author {
+            color: #ff0066;
+            font-weight: 600;
+        }
+
+        .cover-date {
+            color: #ffaa00;
+            font-weight: 600;
+        }
+
+        /* المحتوى الرئيسي */
+        .content-page {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        h1 {
+            color: #00d4ff;
+            font-size: 2.5rem;
+            margin-bottom: 30px;
+            text-align: center;
+            text-shadow: 0 0 10px #00d4ff50;
+            border-bottom: 2px solid #00d4ff;
+            padding-bottom: 15px;
+        }
+
+        h2 {
+            color: #00ff88;
+            font-size: 1.8rem;
+            margin: 30px 0 20px 0;
+            text-shadow: 0 0 8px #00ff8850;
+            border-right: 4px solid #00ff88;
+            padding-right: 15px;
+        }
+
+        h3 {
+            color: #ffaa00;
+            font-size: 1.4rem;
+            margin: 25px 0 15px 0;
+            text-shadow: 0 0 6px #ffaa0050;
+        }
+
+        p {
+            margin-bottom: 15px;
+            color: #d0d0d0;
+            font-size: 1.1rem;
+        }
+
+        /* قائمة الأدوات */
+        .tools-list {
+            background: rgba(0, 212, 255, 0.1);
+            border: 1px solid #00d4ff;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .tools-list ul {
+            list-style: none;
+        }
+
+        .tools-list li {
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(0, 212, 255, 0.2);
+            color: #e0e0e0;
+        }
+
+        .tools-list li:last-child {
+            border-bottom: none;
+        }
+
+        .tool-name {
+            color: #00d4ff;
+            font-weight: 600;
+        }
+
+        /* صندوق الكود */
+        .code-block {
+            background: rgba(0, 0, 0, 0.7);
+            border: 2px solid #ff0066;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            position: relative;
+            overflow-x: auto;
+        }
+
+        .code-block::before {
+            content: "💻 أمر Hydra المستخدم";
+            position: absolute;
+            top: -15px;
+            right: 20px;
+            background: #ff0066;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 15px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .code-block code {
+            color: #00ff88;
+            font-family: 'Courier New', monospace;
+            font-size: 1rem;
+            line-height: 1.4;
+            display: block;
+            margin-top: 10px;
+        }
+
+        /* صندوق النتائج */
+        .results-box {
+            background: linear-gradient(45deg, rgba(255, 0, 102, 0.1), rgba(255, 170, 0, 0.1));
+            border: 2px solid #ff0066;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .result-highlight {
+            color: #ffaa00;
+            font-size: 1.3rem;
+            font-weight: 700;
+            text-shadow: 0 0 10px #ffaa0050;
+        }
+
+        /* القصة التوعوية */
+        .story-box {
+            background: linear-gradient(45deg, rgba(255, 170, 0, 0.1), rgba(0, 255, 136, 0.1));
+            border: 2px solid #ffaa00;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 20px 0;
+            font-style: italic;
+            font-size: 1.2rem;
+            line-height: 1.8;
+            position: relative;
+        }
+
+        .story-box::before {
+            content: "⚠️";
+            position: absolute;
+            top: -15px;
+            right: 20px;
+            background: #ffaa00;
+            color: #000;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        /* الحلول المقترحة */
+        .solutions-list {
+            background: rgba(0, 255, 136, 0.1);
+            border: 1px solid #00ff88;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .solutions-list ol {
+            list-style: none;
+            counter-reset: solution-counter;
+        }
+
+        .solutions-list li {
+            counter-increment: solution-counter;
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(0, 255, 136, 0.2);
+            position: relative;
+            padding-right: 50px;
+        }
+
+        .solutions-list li:last-child {
+            border-bottom: none;
+        }
+
+        .solutions-list li::before {
+            content: counter(solution-counter);
+            position: absolute;
+            right: 0;
+            top: 15px;
+            background: #00ff88;
+            color: #000;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .solution-title {
+            color: #00ff88;
+            font-weight: 600;
+        }
+
+        /* الخلاصة */
+        .conclusion-box {
+            background: linear-gradient(45deg, rgba(0, 212, 255, 0.1), rgba(255, 0, 102, 0.1));
+            border: 2px solid #00d4ff;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 20px 0;
+            text-align: center;
+            font-size: 1.2rem;
+            line-height: 1.8;
+        }
+
+        /* تنبيه قانوني */
+        .legal-notice {
+            background: rgba(255, 0, 102, 0.1);
+            border: 2px solid #ff0066;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 30px 0;
+            font-size: 1rem;
+            font-style: italic;
+            text-align: center;
+            color: #ffcccc;
+        }
+
+        /* تأثيرات تفاعلية */
+        .content-page:hover {
+            transform: translateY(-5px);
+            transition: all 0.3s ease;
+            box-shadow: 0 15px 40px rgba(0, 212, 255, 0.2);
+        }
+
+        /* تصميم متجاوب */
+        @media (max-width: 768px) {
+            .cover-title {
+                font-size: 2.5rem;
+            }
+
+            .container {
+                padding: 10px;
+            }
+
+            .content-page {
+                padding: 20px;
+            }
+        }
+
+        /* خط إضافي للعربية */
+        .arabic-text {
+            font-family: 'Cairo', 'Tahoma', 'Arial Unicode MS', sans-serif;
+            direction: rtl;
+            text-align: right;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container arabic-text">
+        <!-- صفحة الغلاف -->
+        <div class="cover-page">
+            <h1 class="cover-title">تقرير محاكاة هجوم Brute Force</h1>
+            <div class="cover-subtitle">على نظام تسجيل الدخول</div>
+            <div class="cover-info">
+                <div class="cover-author">المؤلف: فريق الأمن السيبراني</div>
+                <div class="cover-date">التاريخ: سبتمبر 2025</div>
+                <div style="color: #00d4ff; margin-top: 20px;">⚠️ لأغراض تعليمية وتوعوية فقط</div>
+            </div>
+        </div>
+
+        <!-- المحتوى الرئيسي -->
+        <div class="content-page">
+            <h2>🎯 المقدمة</h2>
+            <p>في هذا المشروع، قمنا بمحاكاة هجوم <strong style="color: #ff0066;">Brute Force</strong> على نظام تسجيل
+                دخول بسيط بهدف إظهار مخاطر استخدام كلمات مرور ضعيفة وكيفية استغلال هذا الضعف من قبل المهاجمين.</p>
+        </div>
+
+        <div class="content-page">
+            <h2>🛠️ الأدوات المستخدمة</h2>
+            <div class="tools-list">
+                <ul>
+                    <li><span class="tool-name">DVWA</span> (Damn Vulnerable Web App) - تطبيق ويب ضعيف الأمان مصمم
+                        للتدريب</li>
+                    <li><span class="tool-name">XAMPP</span> - خادم محلي لتشغيل التطبيق</li>
+                    <li><span class="tool-name">Hydra</span> - أداة لإجراء هجمات Brute Force</li>
+                    <li><span class="tool-name">Wordlist</span> - قائمة صغيرة بكلمات المرور الشائعة</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="content-page">
+            <h2>⚙️ الخطوات التنفيذية</h2>
+
+            <h3>1. إعداد البيئة التجريبية</h3>
+            <p>قمنا بتحميل وتثبيت XAMPP ثم تنصيب DVWA على الخادم المحلي، مع ضبط إعدادات الأمان على "low" لتسهيل عملية
+                المحاكاة.</p>
+
+            <h3>2. تنفيذ الهجوم</h3>
+            <p>استخدمنا أداة Hydra لتجربة كلمات مرور متعددة على صفحة التسجيل:</p>
+
+            <div class="code-block">
+                <code>hydra -l admin -P passwords.txt 127.0.0.1 http-post-form "/dvwa/login.php:username=^USER^&password=^PASS^&Login=Login:Login failed"</code>
+            </div>
+
+            <h3>3. نتائج الهجوم</h3>
+            <div class="results-box">
+                <div class="result-highlight">⏱️ الوقت المستغرق: 2 دقيقة و17 ثانية</div>
+                <div class="result-highlight">🔢 عدد كلمات المرور المجربة: 100 كلمة</div>
+                <div class="result-highlight">✅ النتيجة: تم كسر كلمة المرور بنجاح</div>
+            </div>
+        </div>
+
+        <div class="content-page">
+            <h2>📖 القصة التوعوية</h2>
+            <div class="story-box">
+                "لو كانت الشركة تسمح باستخدام كلمات مرور ضعيفة، لتعرضت للاختراق وتسريب البيانات الشخصية للعملاء، مما
+                يؤدي إلى خسائر مالية وفقدان الثقة في الخدمة."
+            </div>
+        </div>
+
+        <div class="content-page">
+            <h2>💡 الحلول المقترحة</h2>
+            <div class="solutions-list">
+                <ol>
+                    <li><span class="solution-title">سياسة كلمات مرور قوية:</span> إجبار المستخدمين على استخدام كلمات
+                        مرور معقدة</li>
+                    <li><span class="solution-title">نظام CAPTCHA:</span> لمنع الأتمتة في تجربة كلمات المرور</li>
+                    <li><span class="solution-title">قفل الحساب:</span> بعد محاولات فاشلة متعددة</li>
+                    <li><span class="solution-title">المصادقة متعددة العوامل (2FA):</span> إضافة طبقة حماية إضافية</li>
+                </ol>
+            </div>
+        </div>
+
+        <div class="content-page">
+            <h2>📋 الخلاصة</h2>
+            <div class="conclusion-box">
+                يظهر هذا الهجوم البسيط كيف يمكن لكلمات المرور الضعيفة أن تشكل ثغرة أمنية خطيرة، مما يؤكد أهمية تطبيق
+                سياسات أمان قوية لحماية الأنظمة والبيانات.
+            </div>
+        </div>
+
+        <div class="legal-notice">
+            <strong>⚖️ تنبيه قانوني مهم:</strong><br>
+            تم تنفيذ هذا الهجوم لأغراض تعليمية وتوعوية فقط في بيئة خاضعة للتحكم. إجراء مثل هذه الهجمات على أنظمة دون إذن
+            يعتبر غير قانوني ويمكن أن يؤدي إلى عواقب قانونية خطيرة.
+        </div>
+    </div>
+</body>
+
+</html>
